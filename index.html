@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<title>LOXXY PvP Stats</title>
+
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #090910;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  background: #11111b;
+  border-bottom: 1px solid #29293b;
+}
+
+.logo {
+  color: #b66aff;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+nav a {
+  color: #aaa;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+nav a:hover {
+  color: #b66aff;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 20px 40px;
+}
+
+.hero h1 {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.purple {
+  color: #b66aff;
+}
+
+.hero p {
+  color: #aaa;
+}
+
+.search {
+  margin-top: 25px;
+  padding: 14px;
+  width: 90%;
+  max-width: 420px;
+  border: 1px solid #343447;
+  border-radius: 8px;
+  background: #171722;
+  color: white;
+  outline: none;
+}
+
+.search:focus {
+  border-color: #a855f7;
+}
+
+section {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px;
+}
+
+.section-title {
+  margin-bottom: 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.card {
+  background: #151520;
+  border: 1px solid #29293b;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.card:hover {
+  border-color: #a855f7;
+  transform: translateY(-3px);
+}
+
+.card h2 {
+  color: #b66aff;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.card p {
+  color: #999;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+select, button {
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #343447;
+  background: #171722;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #a855f7;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #151520;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+th, td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #29293b;
+}
+
+th {
+  color: #b66aff;
+}
+
+tr:hover {
+  background: #1c1c2b;
+}
+
+.tier {
+  font-weight: bold;
+}
+
+.HT1, .HT2 {
+  color: #ff5555;
+}
+
+.HT3 {
+  color: #ff9d43;
+}
+
+.HT4, .HT5 {
+  color: #ffd34d;
+}
+
+.LT1, .LT2 {
+  color: #55d6ff;
+}
+
+.LT3 {
+  color: #65ff9a;
+}
+
+.LT4, .LT5 {
+  color: #b66aff;
+}
+
+.player-name {
+  cursor: pointer;
+  color: white;
+  font-weight: bold;
+}
+
+.player-name:hover {
+  color: #b66aff;
+}
+
+.profile {
+  display: none;
+  background: #151520;
+  border: 1px solid #a855f7;
+  border-radius: 12px;
+  padding: 22px;
+  margin-top: 20px;
+}
+
+.profile h3 {
+  color: #b66aff;
+  margin-bottom: 12px;
+}
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.add-form input {
+  padding: 11px;
+  border: 1px solid #343447;
+  background: #171722;
+  color: white;
+  border-radius: 8px;
+  min-width: 120px;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #777;
+  margin-top: 40px;
+  border-top: 1px solid #29293b;
+}
+
+@media(max-width:700px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  nav {
+    display: none;
+  }
+
+  th, td {
+    padding: 9px;
+    font-size: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">⚔ LOXXY TEAM  STATS</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#stats">Stats</a>
+    <a href="#leaderboard">Leaderboard</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h1>MINECRAFT <span class="purple">PVP STATS</span></h1>
+  <p>Track players. Compare tiers. Dominate the leaderboard.</p>
+
+  <input class="search" id="search"
+    placeholder="🔍 Search player..."
+    oninput="renderPlayers()">
+</div>
+
+<section id="stats">
+  <h2 class="section-title">⚡ Server Overview</h2>
+
+  <div class="stats">
+    <div class="card">
+      <h2 id="totalPlayers">0</h2>
+      <p>Total Players</p>
+    </div>
+
+    <div class="card">
+      <h2 id="htPlayers">0</h2>
+      <p>HT Players</p>
+    </div>
+
+    <div class="card">
+      <h2 id="ltPlayers">0</h2>
+      <p>LT Players</p>
+    </div>
+
+    <div class="card">
+      <h2 id="topPlayer">-</h2>
+      <p>#1 Player</p>
+    </div>
+  </div>
+</section>
+
+<section id="leaderboard">
+  <h2 class="section-title">🏆 Leaderboard</h2>
+
+  <div class="controls">
+    <select id="tierFilter" onchange="renderPlayers()">
+      <option value="ALL">All Tiers</option>
+      <option value="HT">HT Players</option>
+      <option value="LT">LT Players</option>
+    </select>
+
+    <select id="sortBy" onchange="renderPlayers()">
+      <option value="wins">Sort: Wins</option>
+      <option value="tier">Sort: Tier</option>
+      <option value="name">Sort: Name</option>
+    </select>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Player</th>
+        <th>Tier</th>
+        <th>Wins</th>
+      </tr>
+    </thead>
+    <tbody id="players"></tbody>
+  </table>
+
+  <div class="profile" id="profile"></div>
+</section>
+
+<section>
+  <h2 class="section-title">➕ Add Player</h2>
+
+  <div class="add-form">
+    <input id="newName" placeholder="Minecraft username">
+    <input id="newTier" placeholder="Tier (HT2 / LT3)">
+    <input id="newWins" type="number" placeholder="Wins">
+    <button onclick="addPlayer()">Add Player</button>
+  </div>
+</section>
+
+<footer>
+  <p>⚔ PR1ME_ERA STATS — PR1ME_ERA PvP Community</p>
+  <p style="margin-top:8px">Fan-made stats website</p>
+</footer>
+
+<script>
+let playerData = [
+  {name:"RajNvrDies_", tier:"HT3", wins:104},
+  {name:"LivingYuji", tier:"HT4", wins:98},
+
+  {name:"FAQROPE_YT", tier:"LT3", wins:93}, 
+
+  {name:"FrostuSoloz", tier:"LT3", wins:96},
+
+  {name:"UmxRr", tier:"LT3", wins:101},
+];
+
+const tierOrder = [
+  "HT1","HT2","HT3","HT4","HT5",
+  "LT1","LT2","LT3","LT4","LT5"
+];
+
+function renderPlayers() {
+  let search = document.getElementById("search").value.toLowerCase();
+  let filter = document.getElementById("tierFilter").value;
+  let sort = document.getElementById("sortBy").value;
+
+  let list = playerData.filter(p => {
+    let matchesName = p.name.toLowerCase().includes(search);
+    let matchesTier = filter === "ALL" || p.tier.startsWith(filter);
+    return matchesName && matchesTier;
+  });
+
+  if (sort === "wins") {
+    list.sort((a,b) => b.wins - a.wins);
+  }
+
+  if (sort === "tier") {
+    list.sort((a,b) =>
+      tierOrder.indexOf(a.tier) - tierOrder.indexOf(b.tier)
+    );
+  }
+
+  if (sort === "name") {
+    list.sort((a,b) => a.name.localeCompare(b.name));
+  }
+
+  let tbody = document.getElementById("players");
+  tbody.innerHTML = "";
+
+  list.forEach((p, index) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>#${index + 1}</td>
+ <td>
+ <img src="https://mc-heads.net/avatar/${p.name}/32"
+     width="32" height="32"
+     style="vertical-align:middle; margin-right:8px;">
+  <span class="player-name" onclick="showProfile('${p.name}')">${p.name}</span>
+</td>
+
+        <td class="tier ${p.tier}">${p.tier}</td>
+        <td>${p.wins}</td>
+      </tr>
+    `;
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById("totalPlayers").textContent = playerData.length;
+
+  document.getElementById("htPlayers").textContent =
+    playerData.filter(p => p.tier.startsWith("HT")).length;
+
+  document.getElementById("ltPlayers").textContent =
+    playerData.filter(p => p.tier.startsWith("LT")).length;
+
+  let top = [...playerData].sort((a,b) => b.wins - a.wins)[0];
+
+  document.getElementById("topPlayer").textContent =
+    top ? top.name : "-";
+}
+
+function showProfile(name) {
+  let p = playerData.find(x => x.name === name);
+  if (!p) return;
+
+  let profile = document.getElementById("profile");
+  profile.style.display = "block";
+
+  profile.innerHTML = `
+    <h3>👤 ${p.name}</h3>
+
+<img src="https://mc-heads.net/body/${p.name}/100"
+     width="100"
+     style="margin:15px 0;">
+    <p>Tier: <span class="tier ${p.tier}">${p.tier}</span></p>
+    <p style="margin-top:8px">Wins: ${p.wins}</p>
+  `;
+
+  profile.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function addPlayer() {
+  let name = document.getElementById("newName").value.trim();
+  let tier = document.getElementById("newTier").value.trim().toUpperCase();
+  let wins = Number(document.getElementById("newWins").value);
+
+  if (!name || !tierOrder.includes(tier) || wins < 0 || !Number.isFinite(wins)) {
+    alert("Enter a valid name, tier (HT1-LT5), and wins!");
+    return;
+  }
+
+  if (playerData.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    alert("Player already exists!");
+    return;
+  }
+
+  playerData.push({name, tier, wins});
+
+  document.getElementById("newName").value = "";
+  document.getElementById("newTier").value = "";
+  document.getElementById("newWins").value = "";
+
+  renderPlayers();
+  alert("Player added!");
+}
+
+renderPlayers();
+</script>
+
+</body>
+</html>
